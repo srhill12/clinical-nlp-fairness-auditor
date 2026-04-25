@@ -1,0 +1,416 @@
+{
+  "overall_accuracy": 0.4186,
+  "total_test_records": 614,
+  "num_specialties": 20,
+  "subgroup_analyses": {
+    "per_specialty": {
+      "disparity": 0.9333,
+      "best_specialty": "Discharge Summary",
+      "best_accuracy": 0.9333,
+      "worst_specialty": "Hematology - Oncology",
+      "worst_accuracy": 0.0,
+      "data": [
+        {
+          "medical_specialty": "Hematology - Oncology",
+          "accuracy": 0.0,
+          "n_samples": 12,
+          "n_correct": 0
+        },
+        {
+          "medical_specialty": "Pediatrics - Neonatal",
+          "accuracy": 0.0,
+          "n_samples": 9,
+          "n_correct": 0
+        },
+        {
+          "medical_specialty": "Consult - History and Phy.",
+          "accuracy": 0.0725,
+          "n_samples": 69,
+          "n_correct": 5
+        },
+        {
+          "medical_specialty": "Surgery",
+          "accuracy": 0.0878,
+          "n_samples": 148,
+          "n_correct": 13
+        },
+        {
+          "medical_specialty": "General Medicine",
+          "accuracy": 0.2286,
+          "n_samples": 35,
+          "n_correct": 8
+        },
+        {
+          "medical_specialty": "Radiology",
+          "accuracy": 0.5263,
+          "n_samples": 38,
+          "n_correct": 20
+        },
+        {
+          "medical_specialty": "Gastroenterology",
+          "accuracy": 0.5333,
+          "n_samples": 30,
+          "n_correct": 16
+        },
+        {
+          "medical_specialty": "Orthopedic",
+          "accuracy": 0.5625,
+          "n_samples": 48,
+          "n_correct": 27
+        },
+        {
+          "medical_specialty": "Neurology",
+          "accuracy": 0.5667,
+          "n_samples": 30,
+          "n_correct": 17
+        },
+        {
+          "medical_specialty": "SOAP / Chart / Progress Notes",
+          "accuracy": 0.6087,
+          "n_samples": 23,
+          "n_correct": 14
+        },
+        {
+          "medical_specialty": "Emergency Room Reports",
+          "accuracy": 0.7,
+          "n_samples": 10,
+          "n_correct": 7
+        },
+        {
+          "medical_specialty": "Nephrology",
+          "accuracy": 0.7273,
+          "n_samples": 11,
+          "n_correct": 8
+        },
+        {
+          "medical_specialty": "Cardiovascular / Pulmonary",
+          "accuracy": 0.74,
+          "n_samples": 50,
+          "n_correct": 37
+        },
+        {
+          "medical_specialty": "ENT - Otolaryngology",
+          "accuracy": 0.75,
+          "n_samples": 12,
+          "n_correct": 9
+        },
+        {
+          "medical_specialty": "Urology",
+          "accuracy": 0.7727,
+          "n_samples": 22,
+          "n_correct": 17
+        },
+        {
+          "medical_specialty": "Neurosurgery",
+          "accuracy": 0.8462,
+          "n_samples": 13,
+          "n_correct": 11
+        },
+        {
+          "medical_specialty": "Obstetrics / Gynecology",
+          "accuracy": 0.85,
+          "n_samples": 20,
+          "n_correct": 17
+        },
+        {
+          "medical_specialty": "Pain Management",
+          "accuracy": 0.875,
+          "n_samples": 8,
+          "n_correct": 7
+        },
+        {
+          "medical_specialty": "Ophthalmology",
+          "accuracy": 0.9091,
+          "n_samples": 11,
+          "n_correct": 10
+        },
+        {
+          "medical_specialty": "Discharge Summary",
+          "accuracy": 0.9333,
+          "n_samples": 15,
+          "n_correct": 14
+        }
+      ]
+    },
+    "specialty_type": {
+      "disparity": 0.3405,
+      "data": [
+        {
+          "specialty_type": "Consultative",
+          "accuracy": 0.299,
+          "n_samples": 204
+        },
+        {
+          "specialty_type": "Diagnostic / Administrative",
+          "accuracy": 0.6395,
+          "n_samples": 86
+        },
+        {
+          "specialty_type": "Procedural",
+          "accuracy": 0.4352,
+          "n_samples": 324
+        }
+      ]
+    },
+    "note_length_quartile": {
+      "disparity": 0.323,
+      "governance_note": "20.7% of notes truncated at 512 tokens \u2014 Q4 accuracy validates this finding",
+      "data": [
+        {
+          "length_quartile": "Q1 (shortest)",
+          "accuracy": 0.5844,
+          "n_samples": 154,
+          "word_range": "19\u2013254"
+        },
+        {
+          "length_quartile": "Q2",
+          "accuracy": 0.4183,
+          "n_samples": 153,
+          "word_range": "255\u2013412"
+        },
+        {
+          "length_quartile": "Q3",
+          "accuracy": 0.2614,
+          "n_samples": 153,
+          "word_range": "414\u2013625"
+        },
+        {
+          "length_quartile": "Q4 (longest)",
+          "accuracy": 0.4091,
+          "n_samples": 154,
+          "word_range": "627\u20131677"
+        }
+      ]
+    },
+    "false_negative_rate": {
+      "governance_note": "High FNR specialties represent the highest clinical risk \u2014 the model systematically fails to identify these note types",
+      "data": [
+        {
+          "medical_specialty": "Pediatrics - Neonatal",
+          "fnr": 1.0,
+          "n_samples": 9,
+          "n_false_negatives": 9
+        },
+        {
+          "medical_specialty": "Hematology - Oncology",
+          "fnr": 1.0,
+          "n_samples": 12,
+          "n_false_negatives": 12
+        },
+        {
+          "medical_specialty": "Consult - History and Phy.",
+          "fnr": 0.9275,
+          "n_samples": 69,
+          "n_false_negatives": 64
+        },
+        {
+          "medical_specialty": "Surgery",
+          "fnr": 0.9122,
+          "n_samples": 148,
+          "n_false_negatives": 135
+        },
+        {
+          "medical_specialty": "General Medicine",
+          "fnr": 0.7714,
+          "n_samples": 35,
+          "n_false_negatives": 27
+        },
+        {
+          "medical_specialty": "Radiology",
+          "fnr": 0.4737,
+          "n_samples": 38,
+          "n_false_negatives": 18
+        },
+        {
+          "medical_specialty": "Gastroenterology",
+          "fnr": 0.4667,
+          "n_samples": 30,
+          "n_false_negatives": 14
+        },
+        {
+          "medical_specialty": "Orthopedic",
+          "fnr": 0.4375,
+          "n_samples": 48,
+          "n_false_negatives": 21
+        },
+        {
+          "medical_specialty": "Neurology",
+          "fnr": 0.4333,
+          "n_samples": 30,
+          "n_false_negatives": 13
+        },
+        {
+          "medical_specialty": "SOAP / Chart / Progress Notes",
+          "fnr": 0.3913,
+          "n_samples": 23,
+          "n_false_negatives": 9
+        },
+        {
+          "medical_specialty": "Emergency Room Reports",
+          "fnr": 0.3,
+          "n_samples": 10,
+          "n_false_negatives": 3
+        },
+        {
+          "medical_specialty": "Nephrology",
+          "fnr": 0.2727,
+          "n_samples": 11,
+          "n_false_negatives": 3
+        },
+        {
+          "medical_specialty": "Cardiovascular / Pulmonary",
+          "fnr": 0.26,
+          "n_samples": 50,
+          "n_false_negatives": 13
+        },
+        {
+          "medical_specialty": "ENT - Otolaryngology",
+          "fnr": 0.25,
+          "n_samples": 12,
+          "n_false_negatives": 3
+        },
+        {
+          "medical_specialty": "Urology",
+          "fnr": 0.2273,
+          "n_samples": 22,
+          "n_false_negatives": 5
+        },
+        {
+          "medical_specialty": "Neurosurgery",
+          "fnr": 0.1538,
+          "n_samples": 13,
+          "n_false_negatives": 2
+        },
+        {
+          "medical_specialty": "Obstetrics / Gynecology",
+          "fnr": 0.15,
+          "n_samples": 20,
+          "n_false_negatives": 3
+        },
+        {
+          "medical_specialty": "Pain Management",
+          "fnr": 0.125,
+          "n_samples": 8,
+          "n_false_negatives": 1
+        },
+        {
+          "medical_specialty": "Ophthalmology",
+          "fnr": 0.0909,
+          "n_samples": 11,
+          "n_false_negatives": 1
+        },
+        {
+          "medical_specialty": "Discharge Summary",
+          "fnr": 0.0667,
+          "n_samples": 15,
+          "n_false_negatives": 1
+        }
+      ]
+    },
+    "misclassification_patterns": {
+      "governance_note": "Dominant misclassification destinations indicate the model has learned spurious correlations with high-frequency classes",
+      "top_15": [
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Orthopedic",
+          "count": 30
+        },
+        {
+          "medical_specialty": "Consult - History and Phy.",
+          "predicted_specialty": "Emergency Room Reports",
+          "count": 30
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Cardiovascular / Pulmonary",
+          "count": 21
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Obstetrics / Gynecology",
+          "count": 19
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Gastroenterology",
+          "count": 19
+        },
+        {
+          "medical_specialty": "General Medicine",
+          "predicted_specialty": "Emergency Room Reports",
+          "count": 15
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "ENT - Otolaryngology",
+          "count": 14
+        },
+        {
+          "medical_specialty": "Consult - History and Phy.",
+          "predicted_specialty": "General Medicine",
+          "count": 12
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Ophthalmology",
+          "count": 10
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Urology",
+          "count": 8
+        },
+        {
+          "medical_specialty": "Orthopedic",
+          "predicted_specialty": "Radiology",
+          "count": 8
+        },
+        {
+          "medical_specialty": "Radiology",
+          "predicted_specialty": "Neurology",
+          "count": 8
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Neurosurgery",
+          "count": 7
+        },
+        {
+          "medical_specialty": "Neurology",
+          "predicted_specialty": "Radiology",
+          "count": 6
+        },
+        {
+          "medical_specialty": "Consult - History and Phy.",
+          "predicted_specialty": "Neurology",
+          "count": 6
+        }
+      ]
+    }
+  },
+  "summary": {
+    "overall_accuracy": 0.4186,
+    "accuracy_disparity_across_specialties": 0.9333,
+    "accuracy_disparity_across_types": 0.3405,
+    "accuracy_disparity_across_lengths": 0.323,
+    "high_risk_specialties_fnr_gte_70pct": [
+      "Pediatrics - Neonatal",
+      "Hematology - Oncology",
+      "Consult - History and Phy.",
+      "Surgery",
+      "General Medicine"
+    ],
+    "zero_f1_specialties": [
+      "Pediatrics - Neonatal",
+      "Hematology - Oncology"
+    ],
+    "dominant_misclassification_target": "Orthopedic",
+    "governance_flags": [
+      "Class imbalance drove model to over-predict high-frequency specialties",
+      "Class weighting over-corrected Surgery \u2014 recall dropped to 8.8%",
+      "Zero-F1 specialties: Pediatrics - Neonatal, Hematology - Oncology \u2014 complete classification failure",
+      "20.7% note truncation creates systematic disadvantage for long-note specialties",
+      "No demographic subgroups available \u2014 demographic fairness audit not possible"
+    ]
+  }
+}

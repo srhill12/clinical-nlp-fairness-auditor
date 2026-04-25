@@ -1,0 +1,26 @@
+                               precision    recall  f1-score   support
+
+   Cardiovascular / Pulmonary      0.544     0.740     0.627        50
+   Consult - History and Phy.      0.417     0.072     0.123        69
+            Discharge Summary      0.636     0.933     0.757        15
+         ENT - Otolaryngology      0.310     0.750     0.439        12
+       Emergency Room Reports      0.095     0.700     0.167        10
+             Gastroenterology      0.432     0.533     0.478        30
+             General Medicine      0.258     0.229     0.242        35
+        Hematology - Oncology      0.000     0.000     0.000        12
+                   Nephrology      0.381     0.727     0.500        11
+                    Neurology      0.436     0.567     0.493        30
+                 Neurosurgery      0.393     0.846     0.537        13
+      Obstetrics / Gynecology      0.425     0.850     0.567        20
+                Ophthalmology      0.435     0.909     0.588        11
+                   Orthopedic      0.415     0.562     0.478        48
+              Pain Management      0.875     0.875     0.875         8
+        Pediatrics - Neonatal      0.000     0.000     0.000         9
+                    Radiology      0.444     0.526     0.482        38
+SOAP / Chart / Progress Notes      0.737     0.609     0.667        23
+                      Surgery      0.619     0.088     0.154       148
+                      Urology      0.548     0.773     0.642        22
+
+                     accuracy                          0.419       614
+                    macro avg      0.420     0.564     0.441       614
+                 weighted avg      0.476     0.419     0.369       614
