@@ -14,16 +14,14 @@ The result is a five-tab Streamlit dashboard that lets anyone — technical or n
 
 ---
 
-## Live demo
+## Model on HuggingFace Hub
 
-```bash
-git clone https://github.com/srhill12/clinical-nlp-fairness-auditor
-cd clinical-nlp-fairness-auditor
-pip install -r requirements.txt
-streamlit run src/layer6_dashboard.py
-```
+The fine-tuned model weights and model card are hosted on HuggingFace Hub:  
+🤗 [srhill12/clinical-nlp-fairness-auditor](https://huggingface.co/srhill12/clinical-nlp-fairness-auditor)
 
 ---
+
+## Live demo
 
 ## Architecture
 
@@ -160,6 +158,6 @@ This project demonstrates applied knowledge of:
 
 Built by **Steven Hill**, MSAI candidate at Purdue University (Management & Policy track).  
 Focus: AI governance, responsible AI, and the intersection of policy and technical practice.
-
 - GitHub: [github.com/srhill12](https://github.com/srhill12)
+- HuggingFace: [huggingface.co/srhill12](https://huggingface.co/srhill12)
 - Related projects: [AI Bias Audit Tool](https://github.com/srhill12/ai-bias-audit-tool) · [US Federal AI Policy Tracker](https://github.com/srhill12/ai-policy-tracker)
