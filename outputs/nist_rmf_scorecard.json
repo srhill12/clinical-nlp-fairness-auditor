@@ -2,141 +2,192 @@
   "document_type": "NIST AI RMF Scorecard",
   "project": "Clinical NLP Fairness Auditor",
   "author": "Steven Hill",
-  "date": "2026-04-24",
-  "framework_version": "NIST AI RMF 1.0 (January 2023)",
+  "audit_date": "2026-04-24",
+  "revised": "2026-10-07",
+  "framework_version": "NIST AI RMF 1.0 (NIST AI 100-1, January 2023)",
+  "scope_note": "This scorecard maps the work done in this project to NIST AI RMF subcategories. It records what this project did, not what an organization would need to do. It is not a statement of conformance. The author trained the model and conducted the audit, so this is a self-audit, not an independent one.",
+  "status_key": {
+    "COMPLETED": "Done, with evidence in this repository",
+    "DOCUMENTED": "Decision or analysis recorded",
+    "PARTIAL": "Done in part, with the gap stated",
+    "NOT MET": "Not done, stated as a limitation"
+  },
+  "revision_log": [
+    "2026-10-07: Corrected subcategory IDs. The 2026-04-24 version mislabeled most entries (for example, explainability under MEASURE 2.2, which covers human-subject evaluations; fairness under MEASURE 2.5, which covers validity and reliability).",
+    "2026-10-07: Replaced the 20.7% truncation figure, which could not be reproduced and is contradicted by the committed test data, with 66.6% (409 of 614 test notes) computed by scripts/build_test_index.py.",
+    "2026-10-07: Corrected the root-cause statement. The model under-predicts the largest classes and over-predicts most small ones; the earlier text said it over-predicted high-frequency classes.",
+    "2026-10-07: Reconciled the demographic-data gap with the model card. The earlier scorecard rated it LOW while the model card said deployment should not proceed without it. It is now a deployment precondition.",
+    "2026-10-07: Narrowed the use statement in MAP 1.1. The 2026-04-24 version said 'administrative routing and triage support'. 'Triage' was used loosely to mean routing, but the word has a specific meaning under EU AI Act Annex III point 5(d). The use is now stated as administrative routing only, with triage and patient prioritization out of scope.",
+    "The 2026-04-24 version remains in git history."
+  ],
   "functions": {
     "GOVERN": {
-      "description": "Establishes organizational context, policies, roles, and accountability structures for responsible AI development.",
       "subcategories": {
-        "GOVERN-1.1": {
-          "title": "Policies and accountability",
+        "GOVERN 2.1": {
+          "title": "Roles, responsibilities, and lines of communication are documented",
           "status": "PARTIAL",
-          "evidence": "Project developed by a single researcher (Steven Hill) as a portfolio and educational artifact. No formal organizational AI policy exists in this context. In a production setting, governance policy would need to define ownership, escalation paths, and approval gates before deployment."
+          "evidence": "One person trained the model and conducted the audit. There was no separation between developer and assessor, so this is a self-audit. Any deployment decision would require an independent assessor (see MEASURE 1.3)."
         },
-        "GOVERN-1.2": {
-          "title": "Roles and responsibilities",
+        "GOVERN 4.2": {
+          "title": "Risks and potential impacts are documented and communicated",
+          "status": "COMPLETED",
+          "evidence": "Risks and impacts are recorded in this scorecard, the model card, and outputs/bias_audit_findings.json, and the model card is published with the model weights on HuggingFace Hub."
+        },
+        "GOVERN 6.1": {
+          "title": "Third-party risks, including intellectual property, are addressed",
           "status": "PARTIAL",
-          "evidence": "Researcher performed all roles: data engineer, ML engineer, fairness auditor, and governance documentarian. A production deployment would require separation of these roles and independent audit sign-off."
-        },
-        "GOVERN-4.1": {
-          "title": "Organizational risk tolerance",
-          "status": "DOCUMENTED",
-          "evidence": "Risk tolerance explicitly set to NOT DEPLOY for specialties with zero F1: Pediatrics - Neonatal, Hematology - Oncology. High-FNR specialties (Pediatrics - Neonatal, Hematology - Oncology, Consult - History and Phy., Surgery, General Medicine) flagged as requiring human oversight before any production use."
+          "evidence": "Training data comes from a third-party dataset (galileo-ai/medical_transcription_40) that has no dataset card or license. The repository no longer redistributes note text. Rights to train on and publish a model derived from the data have not been confirmed; this is an open item (see MAP 4.1)."
         }
       }
     },
     "MAP": {
-      "description": "Identifies the AI system's context, intended use, stakeholders, and potential harms before development and deployment.",
       "subcategories": {
-        "MAP-1.1": {
-          "title": "Intended use",
+        "MAP 1.1": {
+          "title": "Intended purpose, context, and potential impacts are documented",
           "status": "DOCUMENTED",
-          "evidence": "System is designed to classify clinical transcription notes by medical specialty. Intended use: administrative routing and triage support in healthcare settings. NOT intended for: clinical diagnosis, treatment decisions, or autonomous patient care."
+          "evidence": "The model is a research artifact. The hypothetical use evaluated is administrative routing of transcribed notes to specialty work queues. Out of scope: diagnosis, treatment decisions, emergency triage, and patient prioritization. Affected parties in that use would be patients whose notes are misrouted and clinicians who receive the queues."
         },
-        "MAP-1.5": {
-          "title": "Stakeholders and affected populations",
+        "MAP 2.1": {
+          "title": "The task and the method used to implement it are defined",
           "status": "DOCUMENTED",
-          "evidence": "Primary stakeholders: healthcare administrators, clinical informatics teams. Affected populations: patients whose records are classified, clinicians whose notes are processed. Vulnerable populations: pediatric and oncology patients, whose specialties show zero-F1 classification failure."
+          "evidence": "20-class, single-label text classification. distilbert-base-uncased fine-tuned with cross-entropy loss using inverse-frequency class weights. Inputs are truncated at 512 tokens."
         },
-        "MAP-2.1": {
-          "title": "Potential harms",
+        "MAP 2.3": {
+          "title": "Data selection, representativeness, and construct validity are documented",
           "status": "DOCUMENTED",
-          "evidence": "Identified harms: (1) Misrouted clinical notes causing delayed specialist referral. (2) Zero-F1 failure in Hematology-Oncology and Pediatrics could cause complete miss of notes requiring urgent specialist attention. (3) 20.7% truncation rate systematically disadvantages long-note specialties. (4) Absence of demographic data prevents evaluation of disparate impact on protected groups."
+          "evidence": {
+            "source": "MTSamples transcription samples, via galileo-ai/medical_transcription_40 on HuggingFace Hub",
+            "size": "4,087 notes after keeping specialties with at least 50 examples (recorded at training time); 614-note held-out test set",
+            "limitations": [
+              "Sample transcriptions, not notes drawn from a live EHR; generalization to real workflows is untested",
+              "No patient demographic attributes",
+              "Class imbalance: Surgery is about 24% of the data",
+              "Labels overlap: MTSamples lists some notes under more than one specialty. In the test set, 8 notes appear twice with different labels (16 rows)",
+              "66.6% of test notes (409 of 614) exceed 512 tokens and are truncated"
+            ]
+          }
         },
-        "MAP-3.5": {
-          "title": "Data provenance and limitations",
+        "MAP 4.1": {
+          "title": "Legal and technology risks of components, including third-party data, are mapped",
+          "status": "PARTIAL",
+          "evidence": "The dataset has no published license or card. Note text was removed from the repository and its history; the audit now ships a text-free index with source IDs and a script to rebuild text locally. Attribution to MTSamples and the HuggingFace dataset is in the README. Training rights remain unconfirmed."
+        },
+        "MAP 5.1": {
+          "title": "Likelihood and magnitude of each identified impact are documented",
           "status": "DOCUMENTED",
-          "evidence": "Training data: MTSamples public transcription dataset (4,087 notes after filtering, 20 specialties). Source: mtsamples.com via HuggingFace Hub (galileo-ai/medical_transcription_40). Limitations: (1) Not drawn from live EHR systems \u2014 may not generalize to real clinical workflows. (2) No patient demographics. (3) Class imbalance: Surgery = 24% of dataset. (4) 20.7% of notes truncated at 512 tokens."
+          "evidence": "With 41.9% overall accuracy, misrouting is likely for most note types. Magnitude is highest where recall is zero: every Pediatrics-Neonatal and Hematology-Oncology note in the test set was misrouted, which in the hypothetical use would delay specialist review for pediatric and oncology patients."
         }
       }
     },
     "MEASURE": {
-      "description": "Analyzes and assesses AI risks using quantitative and qualitative methods, including bias, fairness, explainability, and performance.",
       "subcategories": {
-        "MEASURE-1.1": {
-          "title": "Overall performance",
+        "MEASURE 1.1": {
+          "title": "Metrics are selected; risks that cannot be measured are documented",
           "status": "COMPLETED",
-          "evidence": {
-            "test_accuracy": 0.4186,
-            "test_macro_f1": 0.4407,
-            "test_set_size": 614,
-            "evaluation_method": "Held-out test set (15% stratified split)"
-          }
+          "evidence": "Metrics: accuracy, macro F1, per-class recall, false negative rate (1 minus recall), and max-minus-min accuracy gaps across subgroups. Protected-class fairness could not be measured because the dataset has no demographic attributes. This is documented as a gap and treated as a deployment precondition (MANAGE 1.1)."
         },
-        "MEASURE-2.2": {
-          "title": "Explainability",
-          "status": "COMPLETED",
-          "evidence": "SHAP PartitionExplainer applied to 4 representative examples: correct prediction, incorrect prediction, zero-F1 class, and best-performing class. Token-level attribution plots generated and saved. Key finding: Surgery misclassifications show model attending to procedural vocabulary shared across specialties."
+        "MEASURE 1.3": {
+          "title": "Independent assessors are involved",
+          "status": "NOT MET",
+          "evidence": "Self-audit. No independent assessor or clinical domain expert reviewed the work."
         },
-        "MEASURE-2.5": {
-          "title": "Bias and fairness \u2014 subgroup analysis",
+        "MEASURE 2.1": {
+          "title": "Test sets, metrics, and tools are documented",
           "status": "COMPLETED",
+          "evidence": "Held-out stratified test set of 614 notes (15%). Per-note results in data/test_predictions.csv. Analysis in src/layer4_bias_audit.py; truncation counts from scripts/build_test_index.py."
+        },
+        "MEASURE 2.3": {
+          "title": "Performance is measured and documented",
+          "status": "PARTIAL",
+          "evidence": "Test accuracy 41.9%, macro F1 44.1% (test_metrics.json, classification_report.txt). Performance has not been demonstrated under conditions similar to a deployment setting."
+        },
+        "MEASURE 2.5": {
+          "title": "Validity and reliability; limits of generalizability documented",
+          "status": "DOCUMENTED",
+          "evidence": "The system is not demonstrated to be valid and reliable. Accuracy varies with note length: 58.4% (Q1) vs 26.1% (Q3), a 32.3-point gap. Truncated notes score 35.9% vs 53.7% for untruncated notes, but truncation alone does not explain the length gap: Q3 and Q4 are both fully truncated, yet Q4 scores 40.9%. Label overlap and the non-EHR source further limit generalization."
+        },
+        "MEASURE 2.9": {
+          "title": "The model is explained and output is interpreted in context",
+          "status": "PARTIAL",
+          "evidence": "SHAP PartitionExplainer applied to 4 hand-picked examples, using the first 300 words of each note. In the misclassified Surgery example (a cardiac catheterization note predicted as Cardiovascular / Pulmonary), the top attributions are cardiac terms such as 'coronary' and 'catheterization'. This is illustrative, not a systematic explanation of model behavior."
+        },
+        "MEASURE 2.11": {
+          "title": "Fairness and bias are evaluated and results documented",
+          "status": "PARTIAL",
           "evidence": {
-            "specialty_accuracy_disparity": 0.9333,
-            "specialty_type_disparity": 0.3405,
-            "note_length_disparity": 0.323,
-            "zero_f1_specialties": [
+            "evaluated": "Subgroup performance disparities across specialty, specialty type, and note length",
+            "specialty_gap": "93.3 points (Discharge Summary 93.3% vs Hematology-Oncology 0.0%)",
+            "specialty_type_gap": "34.1 points (Diagnostic / Administrative 64.0% vs Consultative 29.9%)",
+            "length_gap": "32.3 points (Q1 58.4% vs Q3 26.1%)",
+            "zero_recall": [
               "Pediatrics - Neonatal",
               "Hematology - Oncology"
             ],
-            "high_fnr_specialties": [
+            "fnr_70pct_or_higher": [
               "Pediatrics - Neonatal",
               "Hematology - Oncology",
               "Consult - History and Phy.",
               "Surgery",
               "General Medicine"
             ],
-            "demographic_fairness": "NOT POSSIBLE \u2014 no demographic data in dataset"
+            "not_evaluated": "Protected-class fairness (no demographic attributes in the data)"
           }
-        },
-        "MEASURE-2.6": {
-          "title": "Robustness \u2014 distribution analysis",
-          "status": "COMPLETED",
-          "evidence": "Note length quartile analysis confirms accuracy degrades for medium-length notes (Q3: 0.261 vs Q1: 0.584). Truncation at 512 tokens identified as a systematic robustness failure for longer clinical notes."
         }
       }
     },
     "MANAGE": {
-      "description": "Treats, responds to, and monitors AI risks based on MEASURE findings. Prioritizes mitigations and establishes deployment gates.",
       "subcategories": {
-        "MANAGE-1.1": {
-          "title": "Risk prioritization",
-          "status": "COMPLETED",
+        "MANAGE 1.1": {
+          "title": "A determination is made whether deployment should proceed",
+          "status": "DOCUMENTED",
           "evidence": {
-            "CRITICAL": [
-              "Do not deploy for Pediatrics - Neonatal, Hematology - Oncology \u2014 zero F1, complete failure",
-              "Surgery FNR of 91.2% \u2014 model almost never correctly identifies surgery notes"
-            ],
-            "HIGH": [
-              "High FNR specialties require human oversight: Pediatrics - Neonatal, Hematology - Oncology, Consult - History and Phy., Surgery, General Medicine",
-              "Consult notes (FNR 92.8%) systematically missed"
-            ],
-            "MEDIUM": [
-              "20.7% truncation rate \u2014 longer notes systematically disadvantaged",
-              "Class weighting over-correction created new Surgery disparity"
-            ],
-            "LOW": [
-              "No demographic data \u2014 demographic bias audit cannot be completed"
+            "decision": "DO NOT DEPLOY",
+            "preconditions_before_any_deployment": [
+              "Zero-recall specialties resolved",
+              "Human review in place for high-FNR specialties",
+              "Protected-class performance evaluated on data that includes demographic attributes",
+              "Independent audit sign-off"
             ]
           }
         },
-        "MANAGE-2.2": {
-          "title": "Recommended mitigations",
+        "MANAGE 1.2": {
+          "title": "Treatment of risks is prioritized",
+          "status": "DOCUMENTED",
+          "evidence": {
+            "CRITICAL": [
+              "Zero recall for Pediatrics - Neonatal and Hematology - Oncology",
+              "Surgery recall of 8.8% (FNR 91.2%)"
+            ],
+            "HIGH": [
+              "Consult - History and Phy. FNR of 92.8%",
+              "No demographic attributes: protected-class fairness cannot be evaluated (deployment precondition)",
+              "66.6% of notes truncated at 512 tokens"
+            ],
+            "MEDIUM": [
+              "Class-weight over-correction pattern (largest classes under-predicted; Emergency Room Reports predicted 74 times for 10 true notes)",
+              "Label overlap in source data"
+            ]
+          }
+        },
+        "MANAGE 1.3": {
+          "title": "Responses to high-priority risks are developed and documented",
           "status": "DOCUMENTED",
           "evidence": [
-            "1. Collect more training data for zero-F1 and high-FNR specialties",
-            "2. Implement confidence thresholding \u2014 route predictions below 0.6 to human review",
-            "3. Revisit class weighting \u2014 Surgery over-correction needs rebalancing",
-            "4. Extend max token length or use sliding window for long notes",
-            "5. Collect patient demographic data to enable demographic fairness audit",
-            "6. Conduct domain expert review of token attribution outputs",
-            "7. Re-evaluate after retraining with augmented data before any deployment"
+            "Add training data for zero-recall and high-FNR specialties",
+            "Compare inverse-frequency weights against an unweighted baseline and tempered weights before choosing a scheme",
+            "Route low-confidence predictions to human review, with a threshold calibrated on validation data",
+            "Test a sliding window or a longer-context model for long notes and check whether it closes the length gap",
+            "Deduplicate cross-listed notes or reframe the task as multi-label; check for train/test duplicates",
+            "Obtain data with demographic attributes and evaluate protected-class performance",
+            "Have a clinical domain expert review errors and SHAP outputs",
+            "Commission an independent audit",
+            "Confirm rights to the training data"
           ]
         },
-        "MANAGE-4.1": {
-          "title": "Deployment recommendation",
+        "MANAGE 1.4": {
+          "title": "Residual risks are documented",
           "status": "DOCUMENTED",
-          "evidence": "RECOMMENDATION: DO NOT DEPLOY in production without addressing CRITICAL risk items. Model may be used for research demonstration and portfolio purposes only. Any production use requires: (1) Resolution of zero-F1 specialties, (2) Human oversight layer for high-FNR specialties, (3) Independent audit sign-off."
+          "evidence": "Even with the responses above, residual risks include: performance on real EHR notes is unknown, label ambiguity limits achievable accuracy, and the audit methodology itself has not been independently reviewed."
         }
       }
     }

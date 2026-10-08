@@ -1,13 +1,13 @@
 """
 Clinical NLP Fairness Auditor
-Layer 6 — Streamlit Dashboard
+Layer 6 - Streamlit Dashboard
 
 Five-tab interactive web app that presents the full audit pipeline:
-  Tab 1 — Live Prediction    : paste a clinical note, get a specialty prediction
-  Tab 2 — SHAP Explanations  : token attribution plots for 4 example scenarios
-  Tab 3 — Bias Audit         : subgroup fairness charts and disparity metrics
-  Tab 4 — NIST RMF Scorecard : structured governance scorecard
-  Tab 5 — Model Card         : full HuggingFace model card
+  Tab 1 - Live Prediction    : paste a clinical note, get a specialty prediction
+  Tab 2 - SHAP Explanations  : token attribution plots for 4 example scenarios
+  Tab 3 - Bias Audit         : subgroup fairness charts and disparity metrics
+  Tab 4 - NIST RMF Scorecard : structured governance scorecard
+  Tab 5 - Model Card         : full HuggingFace model card
 
 Run from the project root:
     streamlit run src/layer6_dashboard.py
@@ -31,7 +31,7 @@ st.set_page_config(
 )
 
 # ── Paths ──────────────────────────────────────────────────────────────────────
-MODEL_DIR          = "clinical_nlp_finetuned"
+MODEL_DIR          = "srhill12/clinical-nlp-fairness-auditor"  # HuggingFace Hub
 LABEL_MAP_PATH     = "label_map.json"
 BIAS_FINDINGS_PATH = "outputs/bias_audit_findings.json"
 SHAP_DATA_PATH     = "outputs/shap_data.json"
@@ -41,10 +41,10 @@ MODEL_CARD_PATH    = "outputs/MODEL_CARD.md"
 SHAP_PLOTS = {
     "Correct prediction (Discharge Summary)":
         "outputs/shap_plot_1_Correct_prediction_Discharge_Summary.png",
-    "Incorrect prediction (Surgery — over-corrected)":
-        "outputs/shap_plot_2_Incorrect_prediction_Surgery_—_over-corr.png",
+    "Incorrect prediction (Surgery - over-corrected)":
+        "outputs/shap_plot_2_Incorrect_prediction_Surgery.png",
     "Zero-F1 class (Hematology - Oncology)":
-        "outputs/shap_plot_3_Zero-F1_class_Hematology_-_Oncology.png",
+        "outputs/shap_plot_3_Zero-recall_class_Hematology_-_Oncology.png",
     "Best performing class (Pain Management)":
         "outputs/shap_plot_4_Best_performing_class_Pain_Management.png",
 }
@@ -112,9 +112,9 @@ with st.sidebar:
     st.title("Clinical NLP\nFairness Auditor")
     st.markdown("---")
     st.markdown(
-        "**A responsible AI portfolio project**  \n"
-        "Fine-tuned DistilBERT + SHAP explainability "
-        "+ fairness audit + NIST AI RMF governance"
+        "**An audit of a clinical text classifier**  \n"
+        "Subgroup disparity audit, SHAP case analysis, "
+        "and a NIST AI RMF scorecard. Recommendation: do not deploy."
     )
     st.markdown("---")
     st.markdown("**Author:** Steven Hill  ")
@@ -138,7 +138,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 ])
 
 # ══════════════════════════════════════════════════════════════════════════════
-# TAB 1 — LIVE PREDICTION
+# TAB 1 - LIVE PREDICTION
 # ══════════════════════════════════════════════════════════════════════════════
 with tab1:
     st.header("🔬 Live Prediction")
@@ -207,9 +207,9 @@ with tab1:
         if confidence >= 0.6:
             st.success(f"High confidence prediction: {pred_specialty}")
         elif confidence >= 0.35:
-            st.warning(f"Moderate confidence — consider human review")
+            st.warning(f"Moderate confidence - consider human review")
         else:
-            st.error(f"Low confidence ({confidence:.1%}) — route to human review")
+            st.error(f"Low confidence ({confidence:.1%}) - route to human review")
 
         # Word count / truncation warning
         word_count = len(note_input.split())
@@ -218,7 +218,7 @@ with tab1:
             st.warning(
                 f"⚠️ This note is ~{est_tokens} tokens. "
                 "Text beyond 512 tokens was truncated and not seen by the model. "
-                "This is a known governance finding — accuracy degrades for long notes."
+                "This is a known governance finding - accuracy degrades for long notes."
             )
 
         # All class probabilities
@@ -243,7 +243,7 @@ with tab1:
         st.warning("Please enter a clinical note.")
 
 # ══════════════════════════════════════════════════════════════════════════════
-# TAB 2 — SHAP EXPLANATIONS
+# TAB 2 - SHAP EXPLANATIONS
 # ══════════════════════════════════════════════════════════════════════════════
 with tab2:
     st.header("🔍 SHAP Token Attributions")
@@ -254,9 +254,9 @@ with tab2:
     )
 
     st.info(
-        "**Regulatory context:** Token-level explainability maps to EU AI Act Article 13 "
-        "(transparency requirements for high-risk AI systems) and NIST AI RMF MEASURE 2.2 "
-        "(interpretability evaluation)."
+        "**NIST AI RMF mapping:** MEASURE 2.9 (the model is explained and output is "
+        "interpreted in context). Four hand-picked examples, first 300 words each: "
+        "illustrative, not systematic."
     )
 
     shap_data = load_shap_data()
@@ -297,20 +297,21 @@ with tab2:
     if "Surgery" in scenario_choice or "Hematology" in scenario_choice:
         st.error(
             "⚠️ **Governance finding:** This is a failure case. "
-            "The token attributions show the model is attending to vocabulary "
-            "that is shared across multiple specialties, making it unable to "
-            "distinguish this specialty reliably. This is a critical risk finding."
+            "The strongest attributions are organ-system terms (for example, cardiac "
+            "or pulmonary vocabulary) that cross specialty boundaries. Some source notes "
+            "carry more than one valid specialty label, so part of this error may be "
+            "label ambiguity rather than model failure."
         )
 
 # ══════════════════════════════════════════════════════════════════════════════
-# TAB 3 — BIAS AUDIT
+# TAB 3 - BIAS AUDIT
 # ══════════════════════════════════════════════════════════════════════════════
 with tab3:
-    st.header("⚖️ Fairness Bias Audit")
+    st.header("⚖️ Subgroup Disparity Audit")
     st.markdown(
-        "Disaggregated evaluation across subgroups. A model with acceptable overall "
-        "accuracy can still cause systematic harm if it performs significantly worse "
-        "on specific subpopulations."
+        "Performance disaggregated by specialty, specialty type, and note length. "
+        "These are note categories, not protected classes: the dataset has no "
+        "demographic attributes, so protected-class fairness cannot be evaluated."
     )
 
     bias = load_bias_findings()
@@ -319,11 +320,11 @@ with tab3:
     # Summary metrics row
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Overall accuracy", f"{summary['overall_accuracy']:.1%}")
-    col2.metric("Specialty disparity", f"{summary['accuracy_disparity_across_specialties']:.2f}",
+    col2.metric("Specialty gap (pts)", f"{summary['accuracy_disparity_across_specialties'] * 100:.1f}",
                 delta="High ⚠️", delta_color="inverse")
-    col3.metric("Zero-F1 specialties", len(summary["zero_f1_specialties"]),
+    col3.metric("Zero-recall specialties", len(summary["zero_recall_specialties"]),
                 delta="Critical ❌", delta_color="inverse")
-    col4.metric("High-FNR specialties", len(summary["high_risk_specialties_fnr_gte_70pct"]),
+    col4.metric("High-FNR specialties", len(summary["high_fnr_specialties_gte_70pct"]),
                 delta="Risk ⚠️", delta_color="inverse")
 
     st.markdown("---")
@@ -331,9 +332,8 @@ with tab3:
     # Critical findings callout
     st.error(
         f"**Critical findings:** The model completely fails to identify "
-        f"{', '.join(summary['zero_f1_specialties'])} (F1 = 0.00). "
-        "These specialties must not be included in any production deployment "
-        "without retraining on significantly more data."
+        f"{', '.join(summary['zero_recall_specialties'])} (recall = 0). "
+        "Resolving this is a precondition for any deployment decision."
     )
 
     # Governance flags
@@ -355,43 +355,43 @@ with tab3:
     # Analysis-specific commentary
     commentary = {
         "Per-specialty accuracy": (
-            "The 0.9333 accuracy gap between best (Discharge Summary: 93.3%) and worst "
-            "(Hematology-Oncology: 0.0%) specialties is the headline governance finding. "
-            "This level of disparity would be a hard stop in any responsible deployment review."
+            "Accuracy ranges from 93.3% (Discharge Summary) to 0.0% (Hematology-Oncology), "
+            "a gap of 93.3 percentage points. Two specialties have zero recall."
         ),
         "Specialty type comparison": (
-            "Consultative specialties (0.299 accuracy) significantly underperform "
-            "Diagnostic/Administrative specialties (0.640). Consultative notes tend to "
-            "be longer and use more general language, making them harder to classify."
+            "Consultative specialties (29.9%) trail Diagnostic / Administrative "
+            "specialties (64.0%), a 34.1-point gap. The grouping is the author's "
+            "judgment, not a clinical standard."
         ),
         "Note length quartile analysis": (
-            "Q3 notes (medium-long, 414–625 words) show the worst accuracy (0.261), "
-            "32 points below Q1 (shortest notes, 0.584). This directly validates the "
-            "Layer 1 governance finding that 20.7% note truncation causes systematic harm."
+            "Q3 notes (414 to 625 words) score 26.1%, 32.3 points below Q1 (58.4%). "
+            "66.6% of test notes exceed 512 tokens. Truncated notes score lower, but "
+            "Q3 and Q4 are both fully truncated and Q4 scores 40.9%, so truncation "
+            "does not explain the gap by itself."
         ),
         "False negative rate": (
             "FNR measures what proportion of true specialty notes the model fails to catch. "
-            "Surgery FNR of 91.2% means the model misses 9 out of 10 surgery notes — "
-            "a direct consequence of class weighting over-correction."
+            "Surgery FNR of 91.2% means the model misses 9 of 10 surgery notes. The "
+            "prediction pattern is consistent with class-weight over-correction; no "
+            "unweighted baseline was retained to test this directly."
         )
     }
     st.info(f"**Analysis note:** {commentary[plot_choice]}")
 
     # NIST mapping
     st.markdown(
-        "**NIST AI RMF mapping:** MEASURE 2.5 (bias and fairness across subgroups), "
-        "MEASURE 2.6 (robustness under distribution shifts), MANAGE 2.2 (risk documentation)"
+        "**NIST AI RMF mapping:** MEASURE 2.11 (fairness and bias evaluated), "
+        "MEASURE 2.5 (validity and limits of generalizability), MANAGE 1.2 (risk prioritization)"
     )
 
 # ══════════════════════════════════════════════════════════════════════════════
-# TAB 4 — NIST RMF SCORECARD
+# TAB 4 - NIST RMF SCORECARD
 # ══════════════════════════════════════════════════════════════════════════════
 with tab4:
     st.header("📋 NIST AI RMF Scorecard")
     st.markdown(
-        "Structured alignment with the NIST AI Risk Management Framework (AI RMF 1.0, "
-        "January 2023). The four functions — GOVERN, MAP, MEASURE, MANAGE — provide "
-        "a comprehensive governance assessment of this AI system."
+        "Maps this project's work to NIST AI RMF 1.0 subcategories, with a status "
+        "for each. A mapping, not a claim of conformance. Self-audit."
     )
 
     scorecard = load_scorecard()
@@ -400,14 +400,14 @@ with tab4:
         "COMPLETED":   "🟢",
         "DOCUMENTED":  "🔵",
         "PARTIAL":     "🟡",
-        "NOT STARTED": "🔴"
+        "NOT MET":     "🔴"
     }
 
     for func_name, func in scorecard["functions"].items():
-        with st.expander(f"**{func_name}** — {func['description']}", expanded=(func_name == "MANAGE")):
+        with st.expander(f"**{func_name}**", expanded=(func_name == "MANAGE")):
             for sub_id, sub in func["subcategories"].items():
                 icon = STATUS_COLORS.get(sub["status"], "⚪")
-                st.markdown(f"#### {icon} {sub_id} — {sub['title']} `[{sub['status']}]`")
+                st.markdown(f"#### {icon} {sub_id}: {sub['title']} `[{sub['status']}]`")
                 evidence = sub["evidence"]
                 if isinstance(evidence, str):
                     st.markdown(evidence)
@@ -435,12 +435,12 @@ with tab4:
     )
 
 # ══════════════════════════════════════════════════════════════════════════════
-# TAB 5 — MODEL CARD
+# TAB 5 - MODEL CARD
 # ══════════════════════════════════════════════════════════════════════════════
 with tab5:
     st.header("📄 Model Card")
     st.markdown(
-        "The model card follows the HuggingFace standard format (Mitchell et al., 2018) "
+        "The model card follows the structure proposed in Mitchell et al. (FAT* 2019) "
         "and documents intended use, training data, evaluation results, fairness findings, "
         "and ethical considerations. This document is published alongside the model weights "
         "on HuggingFace Hub."

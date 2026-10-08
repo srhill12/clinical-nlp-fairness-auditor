@@ -1,1 +1,4 @@
 clinical_nlp_finetuned/
+data/test_set_text.csv
+__pycache__/
+.DS_Store

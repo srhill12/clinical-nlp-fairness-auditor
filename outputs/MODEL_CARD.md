@@ -15,101 +15,67 @@ metrics:
   - f1
 ---
 
-# Clinical NLP Fairness Auditor — DistilBERT Medical Specialty Classifier
+# Clinical NLP Fairness Auditor: DistilBERT Medical Specialty Classifier
 
 **Author:** Steven Hill  
-**Date:** 2026-04-24  
+**Audit date:** 2026-04-24 (corrected 2026-10-07)  
 **Base model:** distilbert-base-uncased  
-**Task:** Multi-class text classification (20 medical specialties)  
-**Project:** Clinical NLP Fairness Auditor — AI governance portfolio project
+**Task:** Single-label text classification, 20 medical specialties  
+**Repository:** [github.com/srhill12/clinical-nlp-fairness-auditor](https://github.com/srhill12/clinical-nlp-fairness-auditor)
+
+This model was trained to be audited. It sorts clinical transcription notes by medical specialty, and the accompanying audit documents its performance disparities and ends in a **do-not-deploy** recommendation. The author trained the model and conducted the audit, so the audit is a self-audit, not an independent one.
+
+**This model is not intended for clinical or operational use.**
 
 ---
 
-## Model Description
+## Intended use
 
-This model fine-tunes DistilBERT on the MTSamples clinical transcription dataset
-to classify medical notes by specialty. It is developed as part of a portfolio
-project demonstrating responsible AI practices including fairness auditing,
-SHAP explainability, and NIST AI RMF governance documentation.
+**Intended:** research on auditing clinical text classifiers, and study of the failure modes documented below.
 
-**This model is NOT intended for clinical use.** It is a research and
-demonstration artifact only.
+**Hypothetical use evaluated by the audit:** administrative routing of transcribed notes to specialty work queues.
+
+**Out of scope:** diagnosis or treatment decisions, emergency triage or patient prioritization, any production deployment, and any use with real patient data.
 
 ---
 
-## Intended Use
+## Training data
 
-### Intended uses
-- Research and educational demonstration of clinical NLP
-- Portfolio demonstration of AI fairness auditing methodology
-- Teaching tool for AI governance practices in healthcare contexts
+- **Source:** [MTSamples](https://www.mtsamples.com) sample transcription reports, via [galileo-ai/medical_transcription_40](https://huggingface.co/datasets/galileo-ai/medical_transcription_40). That dataset has no published license or dataset card.
+- **Size:** 4,087 notes after keeping specialties with at least 50 examples
+- **Split:** 70% train / 15% validation / 15% test, stratified (test set: 614 notes)
+- **Classes:** Cardiovascular / Pulmonary; Consult - History and Phy.; Discharge Summary; ENT - Otolaryngology; Emergency Room Reports; Gastroenterology; General Medicine; Hematology - Oncology; Nephrology; Neurology; Neurosurgery; Obstetrics / Gynecology; Ophthalmology; Orthopedic; Pain Management; Pediatrics - Neonatal; Radiology; SOAP / Chart / Progress Notes; Surgery; Urology
 
-### Out-of-scope uses
-- Clinical diagnosis or treatment recommendations
-- Autonomous patient care decisions
-- Production deployment without further development and independent audit
-- Any use involving real patient data without appropriate IRB approval and de-identification
+**Data limitations**
 
----
-
-## Training Data
-
-- **Dataset:** MTSamples (via galileo-ai/medical_transcription_40 on HuggingFace Hub)
-- **Source:** Public medical transcription examples from mtsamples.com
-- **Size:** 4,087 notes after filtering (≥50 examples per specialty)
-- **Split:** 70% train / 15% validation / 15% test (stratified)
-- **Classes:** 20 medical specialties:
-
-- Cardiovascular / Pulmonary
-- Consult - History and Phy.
-- Discharge Summary
-- ENT - Otolaryngology
-- Emergency Room Reports
-- Gastroenterology
-- General Medicine
-- Hematology - Oncology
-- Nephrology
-- Neurology
-- Neurosurgery
-- Obstetrics / Gynecology
-- Ophthalmology
-- Orthopedic
-- Pain Management
-- Pediatrics - Neonatal
-- Radiology
-- SOAP / Chart / Progress Notes
-- Surgery
-- Urology
-
-### Data limitations
-- Not drawn from live EHR systems — may not generalize to real clinical workflows
-- No patient demographic information — demographic fairness audit not possible
-- Class imbalance: Surgery accounts for ~24% of training data
-- 20.7% of notes truncated at 512 tokens — longer notes systematically disadvantaged
+- Sample transcriptions, not notes from a live EHR
+- No patient demographic attributes, so protected-class fairness cannot be evaluated
+- Class imbalance: Surgery is about 24% of the data
+- Overlapping labels: MTSamples lists some notes under more than one specialty (8 test notes appear twice with different labels)
+- 66.6% of test notes (409 of 614) exceed 512 tokens and are truncated
 
 ---
 
-## Training Procedure
+## Training procedure
 
-- **Base model:** distilbert-base-uncased
 - **Framework:** HuggingFace Transformers, PyTorch
 - **Epochs:** 3
 - **Batch size:** 16
-- **Learning rate:** 2e-5 with warmup ratio 0.1
-- **Imbalance mitigation:** Inverse-frequency class weights applied to cross-entropy loss
-- **Hardware:** NVIDIA T4 GPU (Google Colab)
-- **Training time:** ~157 seconds
+- **Learning rate:** 2e-5, warmup ratio 0.1
+- **Imbalance handling:** inverse-frequency class weights in the cross-entropy loss
+- **Max input length:** 512 tokens
+- **Hardware:** NVIDIA T4 GPU (Google Colab), about 157 seconds
 
 ---
 
-## Evaluation Results
+## Evaluation results
 
-### Overall performance (held-out test set, n=614)
+Held-out test set, 614 notes.
 
 | Metric | Value |
 |---|---|
-| Accuracy | 0.4186 |
-| Macro F1 | 0.4407 |
+| Accuracy | 41.9% |
+| Macro F1 | 44.1% |
 
 ### Per-class performance
 
@@ -140,92 +106,71 @@ SOAP / Chart / Progress Notes      0.737     0.609     0.667        23
                      accuracy                          0.419       614
                     macro avg      0.420     0.564     0.441       614
                  weighted avg      0.476     0.419     0.369       614
-
 ```
 
-### Subgroup fairness analysis
+### Subgroup performance disparities
 
-| Subgroup dimension | Disparity (max - min accuracy) |
-|---|---|
-| Across 20 specialties | 0.9333 |
-| Across specialty types (procedural/consultative/diagnostic) | 0.3405 |
-| Across note length quartiles | 0.323 |
+Gaps are the highest group accuracy minus the lowest, in percentage points. They are differences, not ratios.
 
----
+| Dimension | Gap | Highest vs lowest |
+|---|---|---|
+| 20 specialties | 93.3 points | Discharge Summary 93.3% vs Hematology-Oncology 0.0% |
+| Specialty type (author-defined grouping) | 34.1 points | Diagnostic / Administrative 64.0% vs Consultative 29.9% |
+| Note-length quartile | 32.3 points | Q1 58.4% vs Q3 26.1% (Q2 41.8%, Q4 40.9%) |
 
-## Fairness and Bias Findings
-
-### Critical findings (DO NOT DEPLOY without remediation)
-
-Zero-F1 specialties — model completely fails to identify these note types:
-- Pediatrics - Neonatal
-- Hematology - Oncology
-
-### High-risk findings (FNR ≥ 70% — model systematically misses these specialties)
-
-- Pediatrics - Neonatal
-- Hematology - Oncology
-- Consult - History and Phy.
-- Surgery
-- General Medicine
-
-### Root cause analysis
-
-1. **Class imbalance:** Surgery dominates training data (24%), causing the model
-   to over-predict high-frequency specialties
-2. **Class weighting over-correction:** Inverse-frequency weighting reduced Surgery
-   recall to 8.8% — a new disparity created by the mitigation attempt
-3. **Truncation:** 20.7% of notes exceed 512 tokens; Q3 length quartile accuracy
-   (0.261) is 32 points below Q1 (0.584)
-4. **Vocabulary overlap:** Surgery misclassifications scatter across 9 specialties,
-   indicating shared procedural vocabulary confuses the model
+These are performance disparities across note categories, not protected-class fairness metrics.
 
 ---
 
-## Explainability
+## Audit findings
 
-SHAP PartitionExplainer was applied to 4 representative examples to generate
-token-level attribution scores. Key finding: the model attends to clinically
-meaningful vocabulary (procedure names, anatomical terms) for correct predictions,
-but relies on shared procedural language when making misclassifications.
+**Zero recall.** Every Pediatrics-Neonatal note (9) and every Hematology-Oncology note (12) in the test set was misclassified.
 
-Explainability artifacts: token attribution plots for correct prediction,
-incorrect prediction, zero-F1 class, and best-performing class.
+**Class-weight over-correction.** Surgery, the largest class, has 8.8% recall (13 of 148; false negative rate 91.2%). It was predicted only 21 times, while Emergency Room Reports, with 10 test notes, was predicted 74 times. The two largest classes are heavily under-predicted and most small classes are over-predicted, which is consistent with the inverse-frequency weights over-correcting. An unweighted baseline was not retained, so this is not a controlled comparison.
+
+**Note length and truncation.** Truncated notes score 35.9% vs 53.7% for untruncated notes. Truncation does not explain the length gap by itself: Q3 and Q4 are both fully truncated, yet Q4 outperforms Q3 by 14.8 points.
+
+**High miss rates.** Five specialties have false negative rates of 70% or higher: Pediatrics - Neonatal, Hematology - Oncology, Consult - History and Phy., Surgery, and General Medicine.
+
+**Explainability.** SHAP (PartitionExplainer) on four hand-picked notes, first 300 words each. In the misclassified Surgery example, a cardiac catheterization note predicted as Cardiovascular / Pulmonary, the top attributions are cardiac terms such as "coronary" and "catheterization." The model keys on organ-system vocabulary that crosses specialty boundaries. Four examples are illustrative, not systematic.
 
 ---
 
-## Governance Documentation
+## Deployment recommendation
 
-This model was developed in alignment with the NIST AI Risk Management Framework
-(AI RMF 1.0, January 2023). A full NIST AI RMF scorecard is available in the
-project repository covering all four functions: GOVERN, MAP, MEASURE, and MANAGE.
+**Do not deploy.** Before any deployment decision:
 
-**Deployment recommendation:** DO NOT DEPLOY in production without addressing
-critical risk items identified in the bias audit. See nist_rmf_scorecard.md
-for full findings and recommended mitigations.
+1. Zero-recall specialties resolved
+2. Human review in place for high false-negative-rate specialties
+3. Protected-class performance evaluated on data that includes demographic attributes
+4. Independent audit sign-off
+
+The absence of demographic data is a governance gap in its own right: a healthcare model that cannot be evaluated for protected-class fairness should not be deployed.
+
+---
+
+## Governance documentation
+
+The repository includes a scorecard that maps this project's work to NIST AI RMF 1.0 subcategories across GOVERN, MAP, MEASURE, and MANAGE, with a status for each. It is a mapping, not a claim of conformance. See `outputs/nist_rmf_scorecard.md` in the repository.
+
+This card follows the structure proposed in Mitchell et al., "Model Cards for Model Reporting," *Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT\* '19)*, 2019 ([doi:10.1145/3287560.3287596](https://doi.org/10.1145/3287560.3287596)).
+
+---
+
+## Corrections (2026-10-07)
+
+An earlier version of this card reported that 20.7% of notes were truncated at 512 tokens. That figure could not be reproduced; the recomputed figure is 66.6%. It also attributed the note-length gap to truncation and said the model over-predicts high-frequency specialties. Neither is supported by the data. The repository's scorecard revision log lists all changes.
 
 ---
 
 ## Citation
 
 ```
-@misc{hill2025clinicalnlp,
+@misc{hill2026clinicalnlp,
   author = {Hill, Steven},
-  title = {Clinical NLP Fairness Auditor},
-  year = {2025},
-  note = {AI governance portfolio project. NIST AI RMF aligned.}
+  title  = {Clinical NLP Fairness Auditor},
+  year   = {2026},
+  note   = {Audit of a DistilBERT medical specialty classifier},
+  url    = {https://github.com/srhill12/clinical-nlp-fairness-auditor}
 }
 ```
-
----
-
-## Ethical Considerations
-
-This model was built explicitly to demonstrate responsible AI development practices,
-not to be deployed. The fairness audit intentionally surfaces failure modes rather
-than optimizing headline accuracy. The governance documentation is intended to model
-the kind of transparency that healthcare AI systems should provide before deployment.
-
-The absence of demographic data in the training set is itself documented as a
-governance gap — a model that cannot be evaluated for demographic fairness should
-not be deployed in healthcare settings without remediation.

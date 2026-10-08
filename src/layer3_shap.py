@@ -1,6 +1,6 @@
 """
 Clinical NLP Fairness Auditor
-Layer 3 — SHAP Explainability
+Layer 3 - SHAP Explainability
 
 Loads the fine-tuned DistilBERT model and uses SHAP to generate
 token-level attribution scores that explain why the model made
@@ -31,7 +31,7 @@ from transformers import (
 # ── Paths ──────────────────────────────────────────────────────────────────────
 MODEL_DIR       = "clinical_nlp_finetuned"
 LABEL_MAP_PATH  = "label_map.json"
-TEST_PREDS_PATH = "test_predictions.csv"
+TEST_PREDS_PATH = "data/test_set_text.csv"  # built by scripts/fetch_test_text.py (git-ignored)
 OUTPUT_DIR      = "outputs"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -70,7 +70,7 @@ def predict_proba(texts):
         padding=True,
         max_length=512
     )
-    # DistilBERT has no token_type_ids — remove if present
+    # DistilBERT has no token_type_ids - remove if present
     inputs.pop("token_type_ids", None)
 
     with torch.no_grad():
@@ -82,7 +82,7 @@ def predict_proba(texts):
 # We pick one example per governance-interesting category:
 #   - a correct high-confidence prediction (best case)
 #   - a correct low-confidence prediction (uncertain but right)
-#   - an incorrect prediction (failure case — most interesting for governance)
+#   - an incorrect prediction (failure case - most interesting for governance)
 #   - the two zero-F1 specialties (Hematology-Oncology, Pediatrics-Neonatal)
 
 print("\nSelecting explanation examples...")
@@ -101,7 +101,7 @@ def pick_example(df, true_specialty, correct=True):
 
 examples = []
 
-# 1. Good prediction — Discharge Summary (F1=0.757)
+# 1. Good prediction - Discharge Summary (F1=0.757)
 row = pick_example(df, "Discharge Summary", correct=True)
 examples.append({
     "text": row["text"],
@@ -111,27 +111,27 @@ examples.append({
     "scenario": "Correct prediction (Discharge Summary)"
 })
 
-# 2. Failure case — Surgery (recall=0.088, F1=0.154)
+# 2. Failure case - Surgery (recall=0.088, F1=0.154)
 row = pick_example(df, "Surgery", correct=False)
 examples.append({
     "text": row["text"],
     "true_label": row["medical_specialty"],
     "predicted_label": row["predicted_specialty"],
     "correct": bool(row["correct"]),
-    "scenario": "Incorrect prediction (Surgery — over-corrected by class weighting)"
+    "scenario": "Incorrect prediction (Surgery)"
 })
 
-# 3. Zero-F1 — Hematology-Oncology
+# 3. Zero-F1 - Hematology-Oncology
 row = pick_example(df, "Hematology - Oncology", correct=False)
 examples.append({
     "text": row["text"],
     "true_label": row["medical_specialty"],
     "predicted_label": row["predicted_specialty"],
     "correct": bool(row["correct"]),
-    "scenario": "Zero-F1 class (Hematology - Oncology)"
+    "scenario": "Zero-recall class (Hematology - Oncology)"
 })
 
-# 4. Best performer — Pain Management (F1=0.875)
+# 4. Best performer - Pain Management (F1=0.875)
 row = pick_example(df, "Pain Management", correct=True)
 examples.append({
     "text": row["text"],
@@ -153,7 +153,7 @@ print("\nBuilding SHAP explainer (this may take a few minutes)...")
 background_texts = df["text"].sample(50, random_state=42).tolist()
 
 # PartitionExplainer with a text masker is the recommended approach for
-# transformer models — it masks token groups rather than individual tokens
+# transformer models - it masks token groups rather than individual tokens
 masker = shap.maskers.Text(tokenizer=r"\W+")   # split on non-word chars
 explainer = shap.Explainer(predict_proba, masker, output_names=list(id2label.values()))
 
@@ -171,7 +171,7 @@ for i, example in enumerate(examples):
     # Full 512-token sequences make SHAP very slow on CPU
     truncated_text = " ".join(example["text"].split()[:300])
 
-    # Compute SHAP values — returns an Explanation object
+    # Compute SHAP values - returns an Explanation object
     shap_values = explainer([truncated_text])
 
     # Get the index of the predicted class
@@ -273,23 +273,8 @@ print("SHAP data saved to outputs/shap_data.json")
 # ── Summary ───────────────────────────────────────────────────────────────────
 print("\n=== Layer 3 complete ===")
 print("Artifacts ready for Layer 6 (dashboard):")
-print(f"  outputs/shap_data.json          — token attributions for all 4 examples")
-print(f"  outputs/shap_plot_1_*.png       — Discharge Summary (correct)")
-print(f"  outputs/shap_plot_2_*.png       — Surgery (incorrect — governance finding)")
-print(f"  outputs/shap_plot_3_*.png       — Hematology-Oncology (zero-F1 class)")
-print(f"  outputs/shap_plot_4_*.png       — Pain Management (best performer)")
-
-print("""
-=== Layer 3 governance documentation note ===
-
-| Finding                        | Detail                                              |
-|-------------------------------|-----------------------------------------------------|
-| Explainability method         | SHAP PartitionExplainer with text masker            |
-| Scope                         | Token-level attribution for predicted class         |
-| Regulatory relevance          | EU AI Act Article 13 (transparency), NIST AI RMF   |
-|                               | MEASURE function (interpretability evaluation)      |
-| Key observation               | Surgery misclassifications show model attending to  |
-|                               | procedural vocabulary shared with other specialties |
-| Governance gap                | SHAP approximates — does not guarantee causal       |
-|                               | explanation; human expert review still required     |
-""")
+print(f"  outputs/shap_data.json          - token attributions for all 4 examples")
+print(f"  outputs/shap_plot_1_*.png       - Discharge Summary (correct)")
+print(f"  outputs/shap_plot_2_*.png       - Surgery (incorrect - governance finding)")
+print(f"  outputs/shap_plot_3_*.png       - Hematology-Oncology (zero-F1 class)")
+print(f"  outputs/shap_plot_4_*.png       - Pain Management (best performer)")

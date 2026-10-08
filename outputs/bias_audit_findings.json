@@ -2,6 +2,11 @@
   "overall_accuracy": 0.4186,
   "total_test_records": 614,
   "num_specialties": 20,
+  "metric_notes": {
+    "per_specialty_accuracy": "Share of notes whose true label is this specialty that were classified correctly. Equals per-class recall.",
+    "fnr": "1 minus per-class recall: share of a specialty's notes assigned to some other specialty.",
+    "disparity": "Max minus min accuracy across groups, a difference in proportions (multiply by 100 for percentage points). Not a ratio."
+  },
   "subgroup_analyses": {
     "per_specialty": {
       "disparity": 0.9333,
@@ -133,6 +138,7 @@
       ]
     },
     "specialty_type": {
+      "grouping_note": "Grouping is the author's judgment, not a clinical standard.",
       "disparity": 0.3405,
       "data": [
         {
@@ -154,36 +160,48 @@
     },
     "note_length_quartile": {
       "disparity": 0.323,
-      "governance_note": "20.7% of notes truncated at 512 tokens \u2014 Q4 accuracy validates this finding",
+      "max_gap": "Q1 (shortest) vs Q3",
       "data": [
         {
           "length_quartile": "Q1 (shortest)",
           "accuracy": 0.5844,
           "n_samples": 154,
-          "word_range": "19\u2013254"
+          "word_range": "19 to 254",
+          "share_truncated": 0.0065
         },
         {
           "length_quartile": "Q2",
           "accuracy": 0.4183,
           "n_samples": 153,
-          "word_range": "255\u2013412"
+          "word_range": "255 to 412",
+          "share_truncated": 0.6601
         },
         {
           "length_quartile": "Q3",
           "accuracy": 0.2614,
           "n_samples": 153,
-          "word_range": "414\u2013625"
+          "word_range": "414 to 625",
+          "share_truncated": 1.0
         },
         {
           "length_quartile": "Q4 (longest)",
           "accuracy": 0.4091,
           "n_samples": 154,
-          "word_range": "627\u20131677"
+          "word_range": "627 to 1677",
+          "share_truncated": 1.0
         }
       ]
     },
+    "truncation": {
+      "max_tokens": 512,
+      "tokenizer": "distilbert-base-uncased, special tokens included",
+      "n_truncated": 409,
+      "share_truncated": 0.6661,
+      "accuracy_truncated": 0.3594,
+      "accuracy_not_truncated": 0.5366,
+      "interpretation": "Truncated notes are classified less accurately, but truncation does not explain the length gap on its own: Q3 and Q4 are both fully truncated, yet Q4 outperforms Q3. Specialty mix by length is a likely confounder."
+    },
     "false_negative_rate": {
-      "governance_note": "High FNR specialties represent the highest clinical risk \u2014 the model systematically fails to identify these note types",
       "data": [
         {
           "medical_specialty": "Pediatrics - Neonatal",
@@ -307,17 +325,145 @@
         }
       ]
     },
-    "misclassification_patterns": {
-      "governance_note": "Dominant misclassification destinations indicate the model has learned spurious correlations with high-frequency classes",
-      "top_15": [
+    "prediction_volume": {
+      "interpretation": "The two largest classes are heavily under-predicted while most small classes are over-predicted. This pattern is consistent with inverse-frequency class weights over-correcting for imbalance. An unweighted baseline was not retained, so the causal attribution is not directly tested.",
+      "data": [
         {
-          "medical_specialty": "Surgery",
-          "predicted_specialty": "Orthopedic",
-          "count": 30
+          "specialty": "Surgery",
+          "n_true": 148,
+          "n_predicted": 21,
+          "predicted_to_true_ratio": 0.14
         },
+        {
+          "specialty": "Consult - History and Phy.",
+          "n_true": 69,
+          "n_predicted": 12,
+          "predicted_to_true_ratio": 0.17
+        },
+        {
+          "specialty": "Cardiovascular / Pulmonary",
+          "n_true": 50,
+          "n_predicted": 68,
+          "predicted_to_true_ratio": 1.36
+        },
+        {
+          "specialty": "Orthopedic",
+          "n_true": 48,
+          "n_predicted": 65,
+          "predicted_to_true_ratio": 1.35
+        },
+        {
+          "specialty": "Radiology",
+          "n_true": 38,
+          "n_predicted": 45,
+          "predicted_to_true_ratio": 1.18
+        },
+        {
+          "specialty": "General Medicine",
+          "n_true": 35,
+          "n_predicted": 31,
+          "predicted_to_true_ratio": 0.89
+        },
+        {
+          "specialty": "Neurology",
+          "n_true": 30,
+          "n_predicted": 39,
+          "predicted_to_true_ratio": 1.3
+        },
+        {
+          "specialty": "Gastroenterology",
+          "n_true": 30,
+          "n_predicted": 37,
+          "predicted_to_true_ratio": 1.23
+        },
+        {
+          "specialty": "SOAP / Chart / Progress Notes",
+          "n_true": 23,
+          "n_predicted": 19,
+          "predicted_to_true_ratio": 0.83
+        },
+        {
+          "specialty": "Urology",
+          "n_true": 22,
+          "n_predicted": 31,
+          "predicted_to_true_ratio": 1.41
+        },
+        {
+          "specialty": "Obstetrics / Gynecology",
+          "n_true": 20,
+          "n_predicted": 40,
+          "predicted_to_true_ratio": 2.0
+        },
+        {
+          "specialty": "Discharge Summary",
+          "n_true": 15,
+          "n_predicted": 22,
+          "predicted_to_true_ratio": 1.47
+        },
+        {
+          "specialty": "Neurosurgery",
+          "n_true": 13,
+          "n_predicted": 28,
+          "predicted_to_true_ratio": 2.15
+        },
+        {
+          "specialty": "ENT - Otolaryngology",
+          "n_true": 12,
+          "n_predicted": 29,
+          "predicted_to_true_ratio": 2.42
+        },
+        {
+          "specialty": "Hematology - Oncology",
+          "n_true": 12,
+          "n_predicted": 1,
+          "predicted_to_true_ratio": 0.08
+        },
+        {
+          "specialty": "Nephrology",
+          "n_true": 11,
+          "n_predicted": 21,
+          "predicted_to_true_ratio": 1.91
+        },
+        {
+          "specialty": "Ophthalmology",
+          "n_true": 11,
+          "n_predicted": 23,
+          "predicted_to_true_ratio": 2.09
+        },
+        {
+          "specialty": "Emergency Room Reports",
+          "n_true": 10,
+          "n_predicted": 74,
+          "predicted_to_true_ratio": 7.4
+        },
+        {
+          "specialty": "Pediatrics - Neonatal",
+          "n_true": 9,
+          "n_predicted": 0,
+          "predicted_to_true_ratio": 0.0
+        },
+        {
+          "specialty": "Pain Management",
+          "n_true": 8,
+          "n_predicted": 8,
+          "predicted_to_true_ratio": 1.0
+        }
+      ]
+    },
+    "misclassification_patterns": {
+      "most_common_wrong_destination": "Emergency Room Reports",
+      "most_common_wrong_destination_count": 67,
+      "most_common_pair": "Consult - History and Phy. -> Emergency Room Reports (30)",
+      "surgery_wrong_destinations": 11,
+      "top_15_pairs": [
         {
           "medical_specialty": "Consult - History and Phy.",
           "predicted_specialty": "Emergency Room Reports",
+          "count": 30
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Orthopedic",
           "count": 30
         },
         {
@@ -356,11 +502,6 @@
           "count": 10
         },
         {
-          "medical_specialty": "Surgery",
-          "predicted_specialty": "Urology",
-          "count": 8
-        },
-        {
           "medical_specialty": "Orthopedic",
           "predicted_specialty": "Radiology",
           "count": 8
@@ -368,6 +509,11 @@
         {
           "medical_specialty": "Radiology",
           "predicted_specialty": "Neurology",
+          "count": 8
+        },
+        {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Urology",
           "count": 8
         },
         {
@@ -386,31 +532,37 @@
           "count": 6
         }
       ]
+    },
+    "label_overlap": {
+      "note": "MTSamples lists some notes under more than one specialty. Duplicate notes in the test set with different labels are counted here; a note can be scored wrong even when the prediction is a valid label.",
+      "test_rows_sharing_text_with_another_label": 16,
+      "distinct_texts_with_multiple_labels": 8
     }
   },
   "summary": {
     "overall_accuracy": 0.4186,
     "accuracy_disparity_across_specialties": 0.9333,
     "accuracy_disparity_across_types": 0.3405,
-    "accuracy_disparity_across_lengths": 0.323,
-    "high_risk_specialties_fnr_gte_70pct": [
+    "accuracy_disparity_across_length_quartiles": 0.323,
+    "zero_recall_specialties": [
+      "Pediatrics - Neonatal",
+      "Hematology - Oncology"
+    ],
+    "high_fnr_specialties_gte_70pct": [
       "Pediatrics - Neonatal",
       "Hematology - Oncology",
       "Consult - History and Phy.",
       "Surgery",
       "General Medicine"
     ],
-    "zero_f1_specialties": [
-      "Pediatrics - Neonatal",
-      "Hematology - Oncology"
-    ],
-    "dominant_misclassification_target": "Orthopedic",
+    "surgery_recall": 0.0878,
+    "share_truncated_at_512": 0.6661,
     "governance_flags": [
-      "Class imbalance drove model to over-predict high-frequency specialties",
-      "Class weighting over-corrected Surgery \u2014 recall dropped to 8.8%",
-      "Zero-F1 specialties: Pediatrics - Neonatal, Hematology - Oncology \u2014 complete classification failure",
-      "20.7% note truncation creates systematic disadvantage for long-note specialties",
-      "No demographic subgroups available \u2014 demographic fairness audit not possible"
+      "Zero recall (complete classification failure): Pediatrics - Neonatal, Hematology - Oncology",
+      "Surgery, the largest class, has 8.8% recall; prediction volumes are consistent with class-weight over-correction",
+      "66.6% of test notes exceed 512 tokens and are truncated",
+      "No demographic attributes in the dataset: protected-class fairness cannot be evaluated",
+      "Source labels overlap across specialties, which limits how far per-class error can be attributed to the model"
     ]
   }
 }
