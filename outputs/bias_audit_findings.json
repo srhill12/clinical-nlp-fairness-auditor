@@ -407,16 +407,16 @@
           "predicted_to_true_ratio": 2.15
         },
         {
-          "specialty": "ENT - Otolaryngology",
-          "n_true": 12,
-          "n_predicted": 29,
-          "predicted_to_true_ratio": 2.42
-        },
-        {
           "specialty": "Hematology - Oncology",
           "n_true": 12,
           "n_predicted": 1,
           "predicted_to_true_ratio": 0.08
+        },
+        {
+          "specialty": "ENT - Otolaryngology",
+          "n_true": 12,
+          "n_predicted": 29,
+          "predicted_to_true_ratio": 2.42
         },
         {
           "specialty": "Nephrology",
@@ -453,17 +453,17 @@
     "misclassification_patterns": {
       "most_common_wrong_destination": "Emergency Room Reports",
       "most_common_wrong_destination_count": 67,
-      "most_common_pair": "Consult - History and Phy. -> Emergency Room Reports (30)",
+      "most_common_pair": "Surgery -> Orthopedic (30)",
       "surgery_wrong_destinations": 11,
       "top_15_pairs": [
         {
-          "medical_specialty": "Consult - History and Phy.",
-          "predicted_specialty": "Emergency Room Reports",
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Orthopedic",
           "count": 30
         },
         {
-          "medical_specialty": "Surgery",
-          "predicted_specialty": "Orthopedic",
+          "medical_specialty": "Consult - History and Phy.",
+          "predicted_specialty": "Emergency Room Reports",
           "count": 30
         },
         {
@@ -502,6 +502,11 @@
           "count": 10
         },
         {
+          "medical_specialty": "Surgery",
+          "predicted_specialty": "Urology",
+          "count": 8
+        },
+        {
           "medical_specialty": "Orthopedic",
           "predicted_specialty": "Radiology",
           "count": 8
@@ -509,11 +514,6 @@
         {
           "medical_specialty": "Radiology",
           "predicted_specialty": "Neurology",
-          "count": 8
-        },
-        {
-          "medical_specialty": "Surgery",
-          "predicted_specialty": "Urology",
           "count": 8
         },
         {

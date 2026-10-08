@@ -145,7 +145,7 @@ These are performance disparities across note categories, not protected-class fa
 3. Protected-class performance evaluated on data that includes demographic attributes
 4. Independent audit sign-off
 
-The absence of demographic data is a governance gap in its own right: a healthcare model that cannot be evaluated for protected-class fairness should not be deployed.
+The absence of demographic data is a governance gap in its own right: a healthcare model that cannot be evaluated for protected-class fairness should not be put into use.
 
 ---
 
